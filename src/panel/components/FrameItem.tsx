@@ -144,6 +144,16 @@ export function FrameItem({
             </span>
           )}
 
+          {/* Name badge */}
+          {frame.name && (
+            <span
+              className="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 shrink-0"
+              title={`name="${frame.name}"`}
+            >
+              {frame.name}
+            </span>
+          )}
+
           {/* Sandbox badge */}
           {hasSandbox && (
             <span
