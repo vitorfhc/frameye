@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frameye Testbed</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f5; color: #1a1a1a; padding: 2rem; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+    .subtitle { color: #737373; font-size: 0.875rem; margin-bottom: 2rem; }
+    h2 { font-size: 1rem; font-weight: 600; margin-bottom: 0.75rem; color: #404040; }
+    section { background: #fff; border: 1px solid #e5e5e5; border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 1.25rem; }
+    .label { display: inline-block; font-size: 0.7rem; font-family: monospace; background: #f0f0f0; color: #525252; padding: 0.15rem 0.5rem; border-radius: 0.25rem; margin-bottom: 0.5rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+    .card { border: 1px solid #e5e5e5; border-radius: 0.5rem; padding: 1rem; }
+    .card p { font-size: 0.75rem; color: #737373; margin-bottom: 0.5rem; }
+    iframe, embed, object { display: block; border: 1px solid #d4d4d4; border-radius: 0.25rem; background: #fafafa; }
+    .warn { font-size: 0.7rem; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; padding: 0.4rem 0.6rem; border-radius: 0.25rem; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+
+  <h1>Frameye Testbed</h1>
+  <p class="subtitle">A collection of frames, iframes, embeds, and objects for testing the extension.</p>
+
+  <!-- ============================== -->
+  <!-- SAME-ORIGIN IFRAMES            -->
+  <!-- ============================== -->
+  <section>
+    <h2>Same-Origin Iframes</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="label">Basic iframe with src</span>
+        <p>Points to a same-origin page (about:blank fallback).</p>
+        <iframe src="about:blank" width="300" height="80" title="Same-origin blank iframe"></iframe>
+      </div>
+      <div class="card">
+        <span class="label">srcdoc iframe</span>
+        <p>Inline HTML via srcdoc attribute.</p>
+        <iframe srcdoc="<h3 style='font-family:sans-serif;padding:8px;color:#333'>Hello from srcdoc</h3>" width="300" height="80" title="Srcdoc iframe"></iframe>
+      </div>
+      <div class="card">
+        <span class="label">Named iframe</span>
+        <p>Has name and id attributes set.</p>
+        <iframe src="about:blank" name="namedFrame" id="frame-named" width="300" height="80" title="Named iframe"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <!-- CROSS-ORIGIN IFRAMES           -->
+  <!-- ============================== -->
+  <section>
+    <h2>Cross-Origin Iframes</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="label">Wikipedia</span>
+        <p>Cross-origin iframe loading an external page.</p>
+        <iframe src="https://en.m.wikipedia.org/wiki/Inline_frame" width="300" height="120" title="Wikipedia iframe" loading="lazy"></iframe>
+      </div>
+      <div class="card">
+        <span class="label">YouTube embed</span>
+        <p>Typical third-party embed.</p>
+        <iframe width="300" height="170" src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="YouTube video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+      </div>
+      <div class="card">
+        <span class="label">Example.com (named)</span>
+        <p>Cross-origin with a name attribute.</p>
+        <iframe src="https://example.com" name="externalFrame" width="300" height="120" title="Example.com iframe" loading="lazy"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <!-- SANDBOX VARIATIONS              -->
+  <!-- ============================== -->
+  <section>
+    <h2>Sandbox Variations</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="label">Fully restricted sandbox</span>
+        <p>Empty sandbox — all restrictions active.</p>
+        <iframe src="about:blank" sandbox="" width="300" height="60" title="Fully sandboxed"></iframe>
+      </div>
+      <div class="card">
+        <span class="label">sandbox="allow-scripts"</span>
+        <p>Scripts allowed, but no same-origin access.</p>
+        <iframe srcdoc="<script>document.write('Scripts OK')</script>" sandbox="allow-scripts" width="300" height="60" title="Allow scripts sandbox"></iframe>
+      </div>
+      <div class="card">
+        <span class="label">Weak sandbox + named</span>
+        <p>Can remove its own sandbox — Frameye should flag this. Also has a name.</p>
+        <iframe srcdoc="<script>document.write('Weak sandbox')</script>" sandbox="allow-scripts allow-same-origin" name="weakSandboxFrame" width="300" height="60" title="Weak sandbox"></iframe>
+        <div class="warn">allow-scripts + allow-same-origin = frame can escape sandbox</div>
+      </div>
+      <div class="card">
+        <span class="label">sandbox="allow-forms allow-popups"</span>
+        <p>Forms and popups allowed, no scripts.</p>
+        <iframe src="about:blank" sandbox="allow-forms allow-popups" width="300" height="60" title="Forms and popups sandbox"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <!-- SPECIAL SCHEMES                 -->
+  <!-- ============================== -->
+  <section>
+    <h2>Special Schemes</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="label">about:blank</span>
+        <p>Default empty frame.</p>
+        <iframe src="about:blank" width="300" height="60" title="About blank"></iframe>
+      </div>
+      <div class="card">
+        <span class="label">data: URI</span>
+        <p>Inline content via data URI.</p>
+        <iframe src="data:text/html,<h3 style='font-family:sans-serif;padding:8px;color:#6b21a8'>Data URI frame</h3>" width="300" height="60" title="Data URI iframe"></iframe>
+      </div>
+      <div class="card">
+        <span class="label">blob: URL (dynamic)</span>
+        <p>Created via JavaScript on page load.</p>
+        <iframe id="blob-frame" width="300" height="60" title="Blob iframe"></iframe>
+      </div>
+      <div class="card">
+        <span class="label">javascript: void</span>
+        <p>Legacy javascript: src.</p>
+        <iframe src="javascript:void(0)" width="300" height="60" title="Javascript void iframe"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <!-- NESTED IFRAMES                  -->
+  <!-- ============================== -->
+  <section>
+    <h2>Nested Iframes</h2>
+    <div class="card">
+      <span class="label">3-level nesting</span>
+      <p>An iframe containing an iframe containing an iframe.</p>
+      <iframe
+        srcdoc="
+          <body style='font-family:sans-serif;padding:8px;background:#f9fafb'>
+            <p style='font-size:12px;color:#555'>Level 1</p>
+            <iframe
+              srcdoc='
+                <body style=&quot;font-family:sans-serif;padding:8px;background:#f0f9ff&quot;>
+                  <p style=&quot;font-size:12px;color:#555&quot;>Level 2</p>
+                  <iframe srcdoc=&quot;<body style=font-family:sans-serif;padding:8px;background:#ecfdf5><p style=font-size:12px;color:#555>Level 3</p></body>&quot; width=&quot;250&quot; height=&quot;50&quot; title=&quot;Nested level 3&quot;></iframe>
+                </body>
+              '
+              width='280'
+              height='100'
+              title='Nested level 2'
+            ></iframe>
+          </body>
+        "
+        width="320"
+        height="160"
+        title="Nested level 1"
+      ></iframe>
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <!-- EMBED AND OBJECT TAGS           -->
+  <!-- ============================== -->
+  <section>
+    <h2>Embed &amp; Object Tags</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="label">&lt;embed&gt; — SVG</span>
+        <p>Embed tag loading an inline SVG data URI.</p>
+        <embed
+          src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='60'><rect width='300' height='60' rx='4' fill='%23dbeafe'/><text x='150' y='35' text-anchor='middle' font-family='sans-serif' font-size='13' fill='%231e40af'>Embedded SVG</text></svg>"
+          type="image/svg+xml"
+          width="300"
+          height="60"
+        >
+      </div>
+      <div class="card">
+        <span class="label">&lt;object&gt; — HTML</span>
+        <p>Object tag loading HTML content.</p>
+        <object
+          data="data:text/html,<body style='font-family:sans-serif;padding:8px;background:%23fef3c7;color:%2392400e'>Object tag content</body>"
+          type="text/html"
+          width="300"
+          height="60"
+        ></object>
+      </div>
+      <div class="card">
+        <span class="label">&lt;embed&gt; — cross-origin</span>
+        <p>Embed pointing to an external resource.</p>
+        <embed src="https://example.com" width="300" height="80">
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <!-- ATTRIBUTE EDGE CASES            -->
+  <!-- ============================== -->
+  <section>
+    <h2>Attribute Edge Cases</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="label">No src attribute</span>
+        <p>Iframe with no src at all.</p>
+        <iframe width="300" height="60" title="No src iframe"></iframe>
+      </div>
+      <div class="card">
+        <span class="label">Empty src=""</span>
+        <p>Iframe with explicit empty src.</p>
+        <iframe src="" width="300" height="60" title="Empty src iframe"></iframe>
+      </div>
+      <div class="card">
+        <span class="label">loading="lazy"</span>
+        <p>Lazy-loaded iframe that may not load until scrolled.</p>
+        <iframe src="https://example.com" width="300" height="60" loading="lazy" title="Lazy iframe"></iframe>
+      </div>
+      <div class="card">
+        <span class="label">All attributes set</span>
+        <p>Frame with every common attribute populated.</p>
+        <iframe
+          src="about:blank"
+          name="fullAttrFrame"
+          id="frame-full"
+          width="300"
+          height="60"
+          title="Full attribute iframe"
+          loading="eager"
+          sandbox="allow-scripts"
+          allow="camera; microphone"
+        ></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <!-- DYNAMICALLY INJECTED           -->
+  <!-- ============================== -->
+  <section>
+    <h2>Dynamically Injected</h2>
+    <div class="card">
+      <span class="label">Injected after 2s delay</span>
+      <p>This iframe is added by JavaScript after page load. Frameye should pick it up on refresh.</p>
+      <div id="dynamic-container"></div>
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <!-- HIDDEN / ZERO-SIZE              -->
+  <!-- ============================== -->
+  <section>
+    <h2>Hidden &amp; Zero-Size Frames</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="label">display: none</span>
+        <p>Hidden iframe — still in DOM.</p>
+        <iframe src="about:blank" width="300" height="60" title="Hidden iframe" style="display:none"></iframe>
+        <p style="font-size: 0.7rem; color: #a3a3a3; margin-top: 0.25rem;">(iframe is hidden via CSS)</p>
+      </div>
+      <div class="card">
+        <span class="label">1x1 pixel</span>
+        <p>Tracking pixel pattern — tiny iframe.</p>
+        <iframe src="about:blank" width="1" height="1" title="Pixel iframe" style="opacity:0.3"></iframe>
+      </div>
+      <div class="card">
+        <span class="label">0x0</span>
+        <p>Zero dimensions.</p>
+        <iframe src="about:blank" width="0" height="0" title="Zero size iframe"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Blob URL iframe
+    const blob = new Blob(
+      ['<html><body style="font-family:sans-serif;padding:8px;color:#7c3aed;background:#f5f3ff">Blob URL frame</body></html>'],
+      { type: 'text/html' }
+    );
+    const blobUrl = URL.createObjectURL(blob);
+    document.getElementById('blob-frame').src = blobUrl;
+
+    // Dynamic iframe injection after 2 seconds
+    setTimeout(() => {
+      const container = document.getElementById('dynamic-container');
+      const iframe = document.createElement('iframe');
+      iframe.src = 'about:blank';
+      iframe.width = '300';
+      iframe.height = '60';
+      iframe.title = 'Dynamically injected iframe';
+      iframe.id = 'dynamic-frame';
+      iframe.name = 'dynamicFrame';
+      container.appendChild(iframe);
+
+      const note = document.createElement('p');
+      note.textContent = 'Iframe injected!';
+      note.style.cssText = 'font-size:0.7rem;color:#16a34a;margin-top:0.25rem';
+      container.appendChild(note);
+    }, 2000);
+  </script>
+
+</body>
+</html>
